@@ -1,6 +1,6 @@
 /** PORTAL AJK KePAK. Tampal dalam Google Sheet kelab: Extensions > Apps Script. */
 var ZON = 'Asia/Kuala_Lumpur';
-var BAHAGIAN = ['umum', 'prog', 'akt', 'krit', 'cerita', 'minit', 'carta'];
+var BAHAGIAN = ['umum', 'prog', 'akt', 'krit', 'cerita', 'minit', 'carta', 'sumb'];
 var LAJUR_AHLI = ['ID', 'Nama', 'Jenis', 'Unit', 'No KP'];
 var LAJUR_TRX = ['Jenis', 'No Resit', 'Tarikh', 'Jumlah RM', 'Cara', 'ID Ahli', 'Nama', 'Program', 'Keterangan', 'Pelulus', 'Nama Fail', 'ID Fail', 'Sebab Batal', 'Masa Rekod'];
 var LAJUR_TETAPAN = ['Perkara', 'Nilai RM'];
@@ -97,8 +97,99 @@ function ahli_() {
     var p = program_(r); return { id: String(r[0]), nama: String(r[1]).trim(), jenis: p === 'AKP' ? 'AKP' : 'Guru', unit: p };
   });
 }
+/* ---------- Takwim akademik: helaian Takwim boleh diubah terus dalam Excel ---------- */
+var TAKWIM_2027 = [
+  ["2027-01-04", "", "Pembukaan sekolah", "Akademik", ""],
+  ["2027-01-05", "", "Pendaftaran SVM Sem 1 (Kohort 2027)", "Akademik", ""],
+  ["2027-01-06", "", "Israk dan Mikraj", "Cuti umum", ""],
+  ["2027-01-11", "2027-01-15", "Minggu persediaan SVM Sem 2 (Kohort 2026)", "Penilaian", ""],
+  ["2027-01-12", "", "Percubaan Bahasa Melayu SVM Sem 4, Kertas 1 dan 4", "Akademik", ""],
+  ["2027-01-13", "", "Percubaan Bahasa Melayu SVM Sem 4, Kertas 2", "Akademik", ""],
+  ["2027-01-18", "2027-01-29", "Penilaian Akhir SVM Sem 2 (Kohort 2026)", "Penilaian", ""],
+  ["2027-01-22", "", "Hari Thaipusam", "Cuti umum", ""],
+  ["2027-01-24", "", "Cuti ganti Thaipusam", "Cuti umum", "Kedah"],
+  ["2027-01-25", "2027-01-28", "Percubaan Bahasa Melayu SVM Sem 4, Kertas 3", "Akademik", ""],
+  ["2027-02-01", "2027-02-05", "PAD SKM SVM Sem 2 (Kohort 2026)", "Penilaian", ""],
+  ["2027-02-05", "2027-02-13", "Cuti semester umum", "Cuti semester", "Kumpulan A"],
+  ["2027-02-06", "", "Tahun Baru Cina", "Cuti umum", ""],
+  ["2027-02-07", "", "Tahun Baru Cina hari kedua", "Cuti umum", ""],
+  ["2027-02-08", "", "Awal Ramadan", "Cuti umum", "Kedah"],
+  ["2027-02-09", "2027-02-11", "Cuti tambahan KPM Tahun Baru Cina", "Cuti umum", "Cuti tambahan KPM"],
+  ["2027-02-15", "2027-03-05", "Cuti murid SVM Sem 2 (Kohort 2026)", "Cuti murid", ""],
+  ["2027-02-16", "", "Percubaan Sejarah SVM Sem 4", "Akademik", ""],
+  ["2027-02-23", "2027-03-05", "Penilaian Akhir Diploma Sem 4 (Kohort 2025)", "Penilaian", ""],
+  ["2027-03-01", "2027-03-05", "Minggu persediaan Diploma Sem 2 (Kohort 2026)", "Penilaian", ""],
+  ["2027-03-05", "2027-03-13", "Cuti semester umum", "Cuti semester", "Kumpulan A"],
+  ["2027-03-10", "", "Hari Raya Aidilfitri", "Cuti umum", ""],
+  ["2027-03-11", "", "Hari Raya Aidilfitri hari kedua", "Cuti umum", ""],
+  ["2027-03-14", "", "Cuti tambahan KPM Aidilfitri", "Cuti umum", "Cuti tambahan KPM"],
+  ["2027-03-15", "", "Mula OJT Diploma Sem 5 (Kohort 2025)", "Akademik", ""],
+  ["2027-03-15", "", "Mula SVM Sem 3 (Kohort 2026)", "Akademik", ""],
+  ["2027-03-15", "2027-03-19", "Minggu persediaan SVM Sem 4 (Kohort 2025)", "Penilaian", ""],
+  ["2027-03-15", "2027-03-19", "PA Ulangan Diploma Sem 4 (Kohort 2025)", "Penilaian", ""],
+  ["2027-03-15", "2027-03-26", "Penilaian Akhir Diploma Sem 2 (Kohort 2026)", "Penilaian", ""],
+  ["2027-03-22", "2027-04-02", "Penilaian Akhir SVM Sem 4 (Kohort 2025)", "Penilaian", ""],
+  ["2027-03-29", "2027-04-02", "PA Ulangan Diploma Sem 2 (Kohort 2026)", "Penilaian", ""],
+  ["2027-04-05", "2027-04-09", "Cuti murid Diploma Sem 2 (Kohort 2026)", "Cuti murid", ""],
+  ["2027-04-05", "2027-04-09", "PAD SKM SVM Sem 4 (Kohort 2025)", "Penilaian", ""],
+  ["2027-04-12", "", "Mula Diploma Sem 3 (Kohort 2026)", "Akademik", ""],
+  ["2027-04-12", "2027-04-16", "Persediaan peperiksaan SKM SVM Sem 4 (Kohort 2025)", "Penilaian", ""],
+  ["2027-04-19", "2027-04-23", "Minggu peperiksaan SKM SVM Sem 4 (Kohort 2025)", "Penilaian", ""],
+  ["2027-04-20", "2027-04-22", "Peperiksaan SKM Single-Tier", "Akademik", ""],
+  ["2027-04-26", "2027-05-14", "Cuti murid SVM Sem 4 (Kohort 2025)", "Cuti murid", ""],
+  ["2027-05-01", "", "Hari Pekerja", "Cuti umum", ""],
+  ["2027-05-14", "2027-06-05", "Cuti semester umum", "Cuti semester", "Kumpulan A"],
+  ["2027-05-16", "", "Cuti tambahan KPM Raya Haji", "Cuti umum", "Cuti tambahan KPM"],
+  ["2027-05-17", "", "Hari Raya Haji", "Cuti umum", ""],
+  ["2027-05-18", "", "Hari Raya Haji hari kedua", "Cuti umum", "Lampiran 3 menyenaraikannya sebagai cuti tambahan KPM"],
+  ["2027-05-19", "", "Cuti tambahan KPM Raya Haji", "Cuti umum", "Cuti tambahan KPM"],
+  ["2027-05-20", "", "Hari Wesak", "Cuti umum", ""],
+  ["2027-06-06", "", "Awal Muharam", "Cuti umum", ""],
+  ["2027-06-07", "", "Hari Keputeraan YDP Agong", "Cuti umum", ""],
+  ["2027-06-08", "", "Pendaftaran Diploma Sem 1 (Kohort 2027)", "Akademik", ""],
+  ["2027-06-14", "2027-06-18", "Minggu persediaan SVM Sem 1 (Kohort 2027)", "Penilaian", ""],
+  ["2027-06-20", "", "Hari Keputeraan Sultan Kedah", "Cuti umum", ""],
+  ["2027-06-21", "2027-07-02", "Penilaian Akhir SVM Sem 1 (Kohort 2027)", "Penilaian", ""],
+  ["2027-07-05", "2027-07-09", "PAD SKM SVM Sem 1 (Kohort 2027)", "Penilaian", ""],
+  ["2027-07-12", "2027-08-06", "Cuti murid SVM Sem 1 (Kohort 2027)", "Cuti murid", ""],
+  ["2027-08-02", "2027-08-06", "Minggu persediaan SVM Sem 3 (Kohort 2026)", "Penilaian", ""],
+  ["2027-08-09", "", "Mula SVM Sem 2 (Kohort 2027)", "Akademik", ""],
+  ["2027-08-09", "2027-08-13", "Minggu persediaan Diploma Sem 3 (Kohort 2026)", "Penilaian", ""],
+  ["2027-08-09", "2027-08-20", "Penilaian Akhir SVM Sem 3 (Kohort 2026)", "Penilaian", ""],
+  ["2027-08-15", "", "Maulidur Rasul", "Cuti umum", ""],
+  ["2027-08-16", "2027-08-27", "Penilaian Akhir Diploma Sem 3 (Kohort 2026)", "Penilaian", ""],
+  ["2027-08-23", "2027-08-27", "PAD SKM SVM Sem 3 (Kohort 2026)", "Penilaian", ""],
+  ["2027-08-27", "", "Tamat OJT Diploma Sem 5 (Kohort 2025)", "Akademik", ""],
+  ["2027-08-27", "2027-09-04", "Cuti semester umum", "Cuti semester", "Kumpulan A"],
+  ["2027-08-31", "", "Hari Kebangsaan", "Cuti umum", ""],
+  ["2027-09-06", "2027-09-10", "PA Ulangan Diploma Sem 3 (Kohort 2026)", "Penilaian", ""],
+  ["2027-09-06", "2027-09-24", "Cuti murid SVM Sem 3 (Kohort 2026)", "Cuti murid", ""],
+  ["2027-09-13", "", "Mula Diploma Sem 4 (Kohort 2026)", "Akademik", ""],
+  ["2027-09-16", "", "Hari Malaysia", "Cuti umum", ""],
+  ["2027-09-27", "", "Mula SVM Sem 4 (Kohort 2026)", "Akademik", ""],
+  ["2027-09-27", "2027-10-01", "Minggu persediaan Diploma Sem 1 (Kohort 2027)", "Penilaian", ""],
+  ["2027-10-04", "2027-10-15", "Penilaian Akhir Diploma Sem 1 (Kohort 2027)", "Penilaian", ""],
+  ["2027-10-18", "2027-10-22", "PA Ulangan Diploma Sem 1 (Kohort 2027)", "Penilaian", ""],
+  ["2027-10-25", "2027-10-29", "Cuti murid Diploma Sem 1 (Kohort 2027)", "Cuti murid", ""],
+  ["2027-10-27", "", "Cuti tambahan KPM Deepavali", "Cuti umum", "Cuti tambahan KPM"],
+  ["2027-10-28", "", "Hari Deepavali", "Cuti umum", ""],
+  ["2027-11-01", "", "Mula Diploma Sem 2 (Kohort 2027)", "Akademik", ""],
+  ["2027-12-03", "2027-12-31", "Cuti semester umum", "Cuti semester", "Kumpulan A"],
+  ["2027-12-25", "", "Hari Krismas", "Cuti umum", ""],
+  ["2027-12-26", "", "Israk dan Mikraj", "Cuti umum", ""]
+];
+function takwim_() {
+  var L = ['Tarikh Mula', 'Tarikh Tamat', 'Perkara', 'Jenis', 'Catatan'];
+  if (!SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Takwim')) kunci_(function () {
+    if (SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Takwim')) return;
+    helaian_('Takwim', L).getRange(2, 1, TAKWIM_2027.length, 5).setNumberFormat('@').setValues(TAKWIM_2027);
+  });
+  return baris_(helaian_('Takwim', L)).map(function (r) {
+    return { a: tarikh_(r[0]), b: r[1] ? tarikh_(r[1]) : '', n: String(r[2]).trim(), k: String(r[3]).trim(), f: String(r[4] || '').trim() };
+  }).filter(function (x) { return /^\d{4}-\d\d-\d\d$/.test(x.a) && x.n && (!x.b || /^\d{4}-\d\d-\d\d$/.test(x.b) && x.b >= x.a); });
+}
 function data_() {
-  var t = tetapan_(), o = { yuran: t.yuran, buka: t.buka, staf: ahli_(), trx: trx_(), versi: {} };
+  var t = tetapan_(), o = { yuran: t.yuran, buka: t.buka, staf: ahli_(), trx: trx_(), takwim: takwim_(), versi: {} };
   BAHAGIAN.forEach(function (b) { o[b] = []; o.versi[b] = 0; });
   baris_(helaian_('Data', LAJUR_DATA)).forEach(function (r) {
     if (BAHAGIAN.indexOf(r[0]) < 0) return;
@@ -124,8 +215,18 @@ function simpanBahagian(token, b, isi, versi) {
     if (h.getMaxColumns() < P.length + 2) h.insertColumnsAfter(h.getMaxColumns(), P.length + 2 - h.getMaxColumns());
     h.getRange(brs, 1, 1, h.getMaxColumns()).clearContent();
     h.getRange(brs, 1, 1, P.length + 2).setValues([[b, kini + 1].concat(P)]);
+    if (b === 'sumb') salinSumbangan_(isi);
     return kini + 1;
   });
+}
+
+/* Salinan mudah baca dalam helaian Sumbangan. Ubah melalui portal, bukan di sini. */
+function salinSumbangan_(isi) {
+  var L = ['Tarikh', 'Jenis', 'Penyumbang / Penerima', 'Bentuk', 'Tujuan', 'Nilai RM', 'Tajuk', 'Ucapan'], h = helaian_('Sumbangan', L);
+  if (h.getLastRow() > 1) h.getRange(2, 1, h.getLastRow() - 1, L.length).clearContent();
+  if (isi.length) h.getRange(2, 1, isi.length, L.length).setValues(isi.map(function (x) {
+    return [selamat_(x.t), x.k === 'Beri' ? 'Disampaikan' : 'Diterima', selamat_(x.n), selamat_(x.b), selamat_(x.tu), x.v ? Number(x.v) / 100 : '', selamat_(x.tj), selamat_(x.u)];
+  }));
 }
 
 /* ---------- Tulis: Bendahari ---------- */
@@ -202,7 +303,7 @@ function simpanFail_(x, sub, awal) {
 }
 function muatNaik(token, sub, x) {
   sah_(token, 'admin');
-  if (['Gambar Aktiviti', 'Bahan Program', 'Minit Mesyuarat'].indexOf(sub) < 0) throw new Error('Folder tidak sah.');
+  if (['Gambar Aktiviti', 'Gambar Sumbangan', 'Bahan Program', 'Minit Mesyuarat'].indexOf(sub) < 0) throw new Error('Folder tidak sah.');
   return simpanFail_(x, sub, '');
 }
 function ambilFail(token, id) {
